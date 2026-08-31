@@ -14,3 +14,15 @@ export const getCurrentUser = async () => {
   const response = await apiClient.get('/auth/me');
   return response.data.user;
 };
+
+// Admin-only: fetch all users
+export const getAllUsers = async () => {
+  const response = await apiClient.get('/auth/users');
+  return response.data;
+};
+
+// Admin-only: update a user's role
+export const updateUserRole = async (userId, role, department) => {
+  const response = await apiClient.patch(`/auth/users/${userId}/role`, { role, department });
+  return response.data;
+};

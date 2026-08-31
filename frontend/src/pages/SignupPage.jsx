@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { UserPlus, Landmark, User, ShieldCheck, ArrowRight } from 'lucide-react';
+import { UserPlus, Landmark, Info } from 'lucide-react';
 
 const SignupPage = () => {
   const navigate = useNavigate();
@@ -10,8 +10,6 @@ const SignupPage = () => {
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [role, setRole] = useState('citizen');
-  const [department, setDepartment] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
@@ -32,19 +30,8 @@ const SignupPage = () => {
     setSubmitting(true);
 
     try {
-      const user = await signup({
-        name: name.trim(),
-        email: email.trim(),
-        password,
-        role,
-        department: role === 'officer' ? department.trim() : undefined,
-      });
-
-      if (user.role === 'officer' || user.role === 'admin') {
-        navigate('/officer-dashboard');
-      } else {
-        navigate('/');
-      }
+      await signup({ name: name.trim(), email: email.trim(), password });
+      navigate('/');
     } catch (err) {
       setError(err.message || 'Failed to create account.');
     } finally {
@@ -77,65 +64,36 @@ const SignupPage = () => {
             Create Civic Account
           </h1>
           <p style={{ color: 'var(--color-text-subtle)', fontSize: '0.875rem', marginTop: '0.25rem' }}>
-            Join the municipal transparency platform to report or triage issues
+            Join the municipal transparency platform to report and track civic issues
           </p>
         </div>
 
         {error && <div className="alert alert-error">{error}</div>}
 
+        {/* Officer access notice */}
+        <div
+          style={{
+            display: 'flex',
+            alignItems: 'flex-start',
+            gap: '0.625rem',
+            backgroundColor: 'var(--color-primary-50)',
+            border: '1px solid var(--color-accent-border)',
+            borderRadius: 'var(--radius-md)',
+            padding: '0.75rem 1rem',
+            marginBottom: '1.5rem',
+            fontSize: '0.8125rem',
+            color: 'var(--color-primary-900)',
+            lineHeight: 1.5,
+          }}
+        >
+          <Info size={16} color="var(--color-accent)" style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+          <span>
+            All new accounts are created as <strong>Citizen</strong>. If you need Officer dashboard
+            access, ask your system administrator to grant it from the admin panel.
+          </span>
+        </div>
+
         <form onSubmit={handleSubmit}>
-          {/* Role Selection Cards */}
-          <div className="form-group">
-            <label className="form-label">Select Account Type</label>
-            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem', marginTop: '0.35rem' }}>
-              <div
-                onClick={() => setRole('citizen')}
-                style={{
-                  padding: '0.875rem',
-                  border: `2px solid ${role === 'citizen' ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                  backgroundColor: role === 'citizen' ? 'var(--color-primary-50)' : 'var(--color-surface)',
-                  borderRadius: 'var(--radius-md)',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ color: role === 'citizen' ? 'var(--color-accent)' : 'var(--color-text-subtle)', marginBottom: '0.35rem' }}>
-                  <User size={20} style={{ margin: '0 auto' }} />
-                </div>
-                <div style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--color-text-main)' }}>
-                  Citizen
-                </div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--color-text-subtle)', marginTop: '0.2rem' }}>
-                  Report & upvote
-                </div>
-              </div>
-
-              <div
-                onClick={() => setRole('officer')}
-                style={{
-                  padding: '0.875rem',
-                  border: `2px solid ${role === 'officer' ? 'var(--color-accent)' : 'var(--color-border)'}`,
-                  backgroundColor: role === 'officer' ? 'var(--color-primary-50)' : 'var(--color-surface)',
-                  borderRadius: 'var(--radius-md)',
-                  cursor: 'pointer',
-                  transition: 'all 0.15s ease',
-                  textAlign: 'center',
-                }}
-              >
-                <div style={{ color: role === 'officer' ? 'var(--color-accent)' : 'var(--color-text-subtle)', marginBottom: '0.35rem' }}>
-                  <ShieldCheck size={20} style={{ margin: '0 auto' }} />
-                </div>
-                <div style={{ fontWeight: 700, fontSize: '0.875rem', color: 'var(--color-text-main)' }}>
-                  Officer
-                </div>
-                <div style={{ fontSize: '0.7rem', color: 'var(--color-text-subtle)', marginTop: '0.2rem' }}>
-                  Triage & resolve
-                </div>
-              </div>
-            </div>
-          </div>
-
           <div className="form-group">
             <label className="form-label">Full Name</label>
             <input
@@ -179,26 +137,14 @@ const SignupPage = () => {
             </div>
           </div>
 
-          {role === 'officer' && (
-            <div className="form-group">
-              <label className="form-label">Department / Municipal Agency</label>
-              <input
-                type="text"
-                className="form-input"
-                placeholder="e.g. Public Works, Sanitation Dept, Water Authority"
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-              />
-            </div>
-          )}
-
           <button
             type="submit"
             className="btn btn-primary btn-block btn-lg"
             disabled={submitting}
             style={{ marginTop: '1.5rem' }}
           >
-            {submitting ? 'Registering Account...' : 'Complete Registration'}
+            <UserPlus size={16} />
+            {submitting ? 'Registering Account...' : 'Create Citizen Account'}
           </button>
         </form>
 

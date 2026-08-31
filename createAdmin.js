@@ -15,6 +15,16 @@ const createAdmin = async () => {
       process.exit();
     }
 
+    const admin = await User.create({
+      name: 'Admin',
+      email: 'admin@example.com',
+      password: 'your-password-here',
+      role: 'admin',
+      department: 'Administration'
+    });
+
+    console.log('Admin created:', admin.email);
+
     process.exit();
   } catch (error) {
     console.error(error);
