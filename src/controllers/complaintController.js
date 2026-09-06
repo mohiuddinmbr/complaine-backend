@@ -1,6 +1,7 @@
 const Complaint = require('../models/Complaint');
 const { calculatePriority } = require('../utils/priorityCalculator');
 const { convertComplaintsToCSV } = require('../utils/csvExporter');
+const { uploadToCloudinary } = require('../utils/cloudinaryUploader');
 
 /**
  * Helper to build Mongoose query filters from request query params
@@ -54,11 +55,10 @@ const createComplaint = async (req, res, next) => {
       });
     }
 
-    // Handle image upload from multer or direct URL
+    // Handle image upload — upload buffer to Cloudinary and store the secure URL
     let imageUrl = req.body.imageUrl || null;
     if (req.file) {
-      // Relative URL accessible via static middleware
-      imageUrl = `/uploads/${req.file.filename}`;
+      imageUrl = await uploadToCloudinary(req.file.buffer, 'complaints');
     }
 
     const complaint = await Complaint.create({
