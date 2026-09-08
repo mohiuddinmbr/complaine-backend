@@ -88,19 +88,36 @@ app.use(errorHandler);
 
 const PORT = process.env.PORT || 5000;
 
+const cloudinary = require('./src/config/cloudinary');
+
 let server;
 
 // Start server if executed directly (and not in test mode)
 if (require.main === module && process.env.NODE_ENV !== 'test') {
   connectDB()
     .then(() => {
-      server = app.listen(PORT, () => {
+      server = app.listen(PORT, async () => {
         console.log(`=============================================`);
         console.log(` Citizen Complaint Portal API Server Running `);
         console.log(` Mode: ${process.env.NODE_ENV || 'development'}`);
         console.log(` Port: ${PORT}`);
         console.log(` Health: http://localhost:${PORT}/api/health`);
         console.log(`=============================================`);
+
+        // Check Cloudinary status
+        try {
+          const cloudStatus = await cloudinary.verifyConnection();
+          if (cloudStatus.success) {
+            console.log(`[Cloudinary]: Connected successfully (Cloud: ${cloudStatus.cloudName})`);
+          } else {
+            console.warn(`[Cloudinary Warning]: ${cloudStatus.message}`);
+            if (cloudStatus.helpfulTip) {
+              console.warn(`[Cloudinary Tip]: ${cloudStatus.helpfulTip}`);
+            }
+          }
+        } catch (e) {
+          console.warn(`[Cloudinary Check Error]: ${e.message}`);
+        }
       });
     })
     .catch((err) => {

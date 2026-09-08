@@ -148,10 +148,11 @@ const ComplaintDetailPage = () => {
   const statusKey = (complaint.status || 'pending').toLowerCase();
   const stepIndex = statusKey === 'resolved' ? 3 : statusKey === 'in-progress' ? 2 : 1;
 
+  const backendBase = (import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '');
   const fullImageUrl = complaint.imageUrl
     ? complaint.imageUrl.startsWith('http')
       ? complaint.imageUrl
-      : `http://localhost:5000${complaint.imageUrl}`
+      : `${backendBase}${complaint.imageUrl.startsWith('/') ? '' : '/'}${complaint.imageUrl}`
     : null;
 
   return (

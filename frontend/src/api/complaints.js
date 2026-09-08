@@ -16,11 +16,7 @@ export const getComplaintById = async (id) => {
 };
 
 export const createComplaint = async (formData) => {
-  const response = await apiClient.post('/complaints', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  });
+  const response = await apiClient.post('/complaints', formData);
   return response.data;
 };
 

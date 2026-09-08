@@ -145,7 +145,11 @@ const ComplaintCard = ({
             }}
           >
             <img
-              src={imageUrl.startsWith('http') ? imageUrl : `http://localhost:5000${imageUrl}`}
+              src={
+                imageUrl.startsWith('http')
+                  ? imageUrl
+                  : `${(import.meta.env.VITE_API_URL || 'http://localhost:5000/api').replace(/\/api\/?$/, '')}${imageUrl.startsWith('/') ? '' : '/'}${imageUrl}`
+              }
               alt={title}
               style={{
                 width: '100%',
@@ -154,7 +158,9 @@ const ComplaintCard = ({
                 transition: 'transform 0.3s ease',
               }}
               onError={(e) => {
-                e.target.style.display = 'none';
+                if (e.currentTarget.parentElement) {
+                  e.currentTarget.parentElement.style.display = 'none';
+                }
               }}
             />
           </div>

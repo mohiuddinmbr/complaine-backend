@@ -1,7 +1,7 @@
 const Complaint = require('../models/Complaint');
 const { calculatePriority } = require('../utils/priorityCalculator');
 const { convertComplaintsToCSV } = require('../utils/csvExporter');
-const { uploadToCloudinary } = require('../utils/cloudinaryUploader');
+const { uploadToCloudinary, uploadImage } = require('../utils/cloudinaryUploader');
 
 /**
  * Helper to build Mongoose query filters from request query params
@@ -55,10 +55,18 @@ const createComplaint = async (req, res, next) => {
       });
     }
 
-    // Handle image upload — upload buffer to Cloudinary and store the secure URL
+    // Handle image upload — Cloudinary with local storage fallback
     let imageUrl = req.body.imageUrl || null;
     if (req.file) {
-      imageUrl = await uploadToCloudinary(req.file.buffer, 'complaints');
+      try {
+        imageUrl = await uploadImage(req.file, 'complaints');
+      } catch (uploadErr) {
+        console.error('Image upload failed:', uploadErr);
+        return res.status(500).json({
+          success: false,
+          message: `Failed to process image: ${uploadErr.message || uploadErr}`,
+        });
+      }
     }
 
     const complaint = await Complaint.create({

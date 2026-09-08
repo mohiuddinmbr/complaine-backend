@@ -8,6 +8,8 @@
     "dev": "nodemon server.js",
     "seed": "node src/seed/seedData.js",
     "test": "node tests/api.test.js",
+    "verify:cloudinary": "node scripts/verify-cloudinary.js",
+    "migrate:images": "node scripts/migrate-to-cloudinary.js",
     "client": "npm --prefix frontend run dev",
     "client:build": "npm --prefix frontend run build"
   },
